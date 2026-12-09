@@ -6,6 +6,18 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+test('download inventory detects gaps, duplicate downloads and missing tail', async t => {
+  const f = await setup(t);
+  const base = 'takeout-20261201T120000Z-';
+  for (const suffix of ['001.zip','003.zip','003 (1).zip','004.zip.crdownload']) await f.put(base + suffix, '');
+  const run = f.run('takeout-parts', '.', '4');
+  assert.equal(run.status, 0);
+  const [report] = JSON.parse(run.stdout);
+  assert.deepEqual(report.missing, [2,4]);
+  assert.deepEqual(report.duplicateNames, [[base+'003 (1).zip',base+'003.zip']]);
+  assert.equal(f.run('takeout-parts', '.', '2').status, 1);
+});
+
 async function setup(t) {
   const dir = await mkdtemp(path.join(tmpdir(), 'media-workbench-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
