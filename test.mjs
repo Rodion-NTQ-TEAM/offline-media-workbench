@@ -53,10 +53,11 @@ test('audit separates conflicts, unmatched files, invalid JSON and album metadat
   await f.put('c.jpg.supplemental-metadata.json', '{"title":"c.jpg"}');
   await f.put('gone.jpg.json', '{"title":"gone.jpg"}');
   await f.put('broken.json', '!');
+  await f.put('bad-title.json', '{"title":{"toString":42}}');
   await f.put('album.json', '{"title":"Vacation"}');
   const run = f.run('takeout-audit', '.');
   assert.equal(run.status, 0);
   assert.deepEqual(JSON.parse(run.stdout), { matched: 1, missing: ['d.jpg'], ambiguous: [
     { file: 'a.jpg', sidecars: ['a.jpg.json'] }, { file: 'b.jpg', sidecars: ['a.jpg.json'] }
-  ], orphan: ['gone.jpg.json'], invalid: ['broken.json'] });
+  ], orphan: ['gone.jpg.json'], invalid: ['bad-title.json', 'broken.json'] });
 });

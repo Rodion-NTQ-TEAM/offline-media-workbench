@@ -21,6 +21,9 @@ async function audit(root) {
       if (!data || typeof data !== 'object' || Array.isArray(data)) {
         result.invalid.push(rel(json)); continue;
       }
+      if (data.title != null && typeof data.title !== 'string') {
+        result.invalid.push(rel(json)); continue;
+      }
       if (!media.test(base) && !media.test(data.title ?? '') && !data.photoTakenTime) continue;
       const matches = [...new Set([base, data.title])].filter(name => candidates.has(name));
       if (!matches.length) result.orphan.push(rel(json));
